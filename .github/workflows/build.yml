@@ -1,0 +1,32 @@
+name: Build Ascension Client
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: |
+          if [ -f ascension-client-gallery.zip ]; then unzip -oq ascension-client-gallery.zip; fi
+          ls -la
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.12
+      - name: Build
+        run: |
+          DIR=$(dirname "$(find . -name build.gradle -not -path './.git/*' | head -n 1)")
+          echo "Building in $DIR"
+          cd "$DIR"
+          gradle build --stacktrace
+          ls -la build/libs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ascension-client-jar
+          path: "**/build/libs/*.jar"
+          if-no-files-found: error
